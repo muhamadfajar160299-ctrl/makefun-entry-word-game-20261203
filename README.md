@@ -1,30 +1,37 @@
-# WORDLOOM — Swap. Spell. Clear.
+# LEXOMANCY — Swap. Spell. Cast.
 
 [![make.fun](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/competitions/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muhamadfajar160299-ctrl/makefun-entry-word-game-20261203/rank.svg)](https://make.fun/competitions/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muhamadfajar160299-ctrl/makefun-entry-word-game-20261203/reward.svg)](https://make.fun/competitions/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-A word game you play by rearranging the board itself — built for the
+A word game where every word you spell is a spell — built for the
 [make.fun "Build a Word Game People Want to Play"](https://make.fun/competitions/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 competition.
 
 ## The twist
 
-You never type a word. The board **is** the word: swap two touching tiles to
-spell a real English word (3–6 letters) in a row or a column. The word clears,
-fresh letters drop in, and the board is a new puzzle every few seconds.
+You never type a word — and the words you spell **do things**. Swap two
+touching tiles to spell a real English word (3–6 letters) in a row or a
+column, and the word clears. But six words are **spells**: spell **FIRE**
+and the whole row burns, **FROST** and the clock gains 15 seconds,
+**RAIN** and the next refill is all vowels, **WIND** and the board
+shuffles itself free, **GOLD** and your next word scores triple,
+**BOMB** and a 3×3 block blasts away. The board obeys your vocabulary.
 
 ## How it plays
 
 - **Swap** two neighbouring tiles — click one, then its neighbour (or drag).
   Keyboard: arrows move, `Space` picks a tile, arrow swaps it.
 - **Spell** a word and it clears for points: 10 per letter.
-- **Chain** clears quickly to weave a combo thread — each fast clear
-  multiplies your points. A 6-letter word is a **MEGA WORD (+50)**.
+- **Chain** fast clears to draw a gold combo thread — each quick clear
+  multiplies your points, up to x12. A 6-letter word is a **MEGA WORD (+50)**.
+- **Cast** the six spell words in the Spellbook; every cast shows its
+  banner and its effect on the board.
 - **120 seconds** on the clock. The last 20 seconds are **RUSH — double
-  points**. Stuck? Hit **Shuffle**.
-- 3,241 common English words, seeded boards that always open with a move,
-  and cascades: refills can spell new words on their own.
+  points**. Reach the level targets (1,000 / 2,500 / 4,500 / 7,000) to
+  unlock rare letters (Q, Z, J, X). Stuck? Hit **Shuffle** — or spell WIND.
+- Hundreds of common English words, seeded boards that always open with a
+  move, and cascades: refills can spell new words on their own.
 
 ## Play it
 

@@ -1,106 +1,122 @@
-// WORDLOOM input — mouse (click / drag) and keyboard (arrows + Space).
-// Emits: onSelect(r, c), onSwap(r1, c1, r2, c2), onCursor(r, c).
-import { CONFIG } from "./config.js";
+// LEXOMANCY — input: mouse and keyboard, the two ways a player plays.
+// Mouse: click a tile, then click its neighbour — or drag from one tile
+// to the next. Keyboard: arrows move the cursor, Space picks a tile up,
+// and an arrow while a tile is picked up swaps it that way.
+import { ROWS, COLS } from './config.js';
 
-const N = CONFIG.GRID;
+export function attachInput(game, ui, sound) {
+  const boardEl = document.getElementById('board');
+  let dragFrom = null;
 
-export class Input {
-  constructor(gridEl) {
-    this.gridEl = gridEl;
-    this.cursor = { r: 0, c: 0 };
-    this.selected = null; // {r, c} or null
-    this.handlers = { select: [], swap: [], cursor: [] };
-    this.dragStart = null;
-    this.bindMouse();
-    this.bindKeys();
+  function repaint() {
+    ui.drawBoard(game.grid, game.input.selected, game.input.cursor);
   }
 
-  on(evt, fn) { this.handlers[evt].push(fn); }
-  emit(evt, ...args) { for (const fn of this.handlers[evt]) fn(...args); }
-
-  cellFromEvent(e) {
-    const t = e.target.closest("[data-r]");
-    if (!t) return null;
-    return { r: parseInt(t.dataset.r, 10), c: parseInt(t.dataset.c, 10) };
+  function cellOf(target) {
+    const tile = target.closest ? target.closest('.tile') : null;
+    if (!tile) return null;
+    return { r: Number(tile.dataset.r), c: Number(tile.dataset.c) };
   }
 
-  bindMouse() {
-    this.gridEl.addEventListener("pointerdown", (e) => {
-      const cell = this.cellFromEvent(e);
-      if (!cell) return;
-      this.dragStart = cell;
-      this.setCursor(cell.r, cell.c);
-    });
-    this.gridEl.addEventListener("pointerup", (e) => {
-      const cell = this.cellFromEvent(e);
-      if (!cell) { this.dragStart = null; return; }
-      if (this.dragStart && (cell.r !== this.dragStart.r || cell.c !== this.dragStart.c)) {
-        // Dragged onto another tile: swap if adjacent.
-        if (this.isAdjacent(this.dragStart, cell)) {
-          this.emit("swap", this.dragStart.r, this.dragStart.c, cell.r, cell.c);
-          this.selected = null;
-        }
-      } else {
-        // Plain click: select, or swap with the selected tile.
-        this.clickCell(cell.r, cell.c);
-      }
-      this.dragStart = null;
-    });
-    this.gridEl.addEventListener("pointerleave", () => { this.dragStart = null; });
-  }
-
-  clickCell(r, c) {
-    if (this.selected && this.selected.r === r && this.selected.c === c) {
-      this.selected = null;
-      this.emit("select", null);
-      return;
-    }
-    if (this.selected && this.isAdjacent(this.selected, { r, c })) {
-      const s = this.selected;
-      this.selected = null;
-      this.emit("swap", s.r, s.c, r, c);
-      return;
-    }
-    this.selected = { r, c };
-    this.setCursor(r, c);
-    this.emit("select", { r, c });
-  }
-
-  bindKeys() {
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        const dr = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-        const dc = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        const nr = this.cursor.r + dr, nc = this.cursor.c + dc;
-        if (nr < 0 || nr >= N || nc < 0 || nc >= N) return;
-        if (this.selected) {
-          // A tile is selected: arrow swaps it in that direction.
-          const s = this.selected;
-          this.selected = null;
-          this.emit("swap", s.r, s.c, nr, nc);
-          this.setCursor(nr, nc);
-        } else {
-          this.setCursor(nr, nc);
-        }
-      } else if (e.key === " " || e.key === "Enter") {
-        e.preventDefault();
-        this.clickCell(this.cursor.r, this.cursor.c);
-      }
-    });
-  }
-
-  setCursor(r, c) {
-    this.cursor = { r, c };
-    this.emit("cursor", { r, c });
-  }
-
-  isAdjacent(a, b) {
+  function adjacent(a, b) {
     return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
   }
 
-  clearSelection() {
-    this.selected = null;
-    this.emit("select", null);
+  async function actOn(cell) {
+    if (game.state !== 'playing') return;
+    const selected = game.input.selected;
+    if (!selected) {
+      game.input.selected = cell;
+      sound.select();
+      repaint();
+      return;
+    }
+    if (selected.r === cell.r && selected.c === cell.c) {
+      game.input.selected = null;
+      repaint();
+      return;
+    }
+    if (adjacent(selected, cell)) {
+      const from = selected;
+      game.input.selected = null;
+      repaint();
+      await game.trySwap(from.r, from.c, cell.r, cell.c);
+      repaint();
+      return;
+    }
+    game.input.selected = cell;
+    sound.select();
+    repaint();
   }
+
+  boardEl.addEventListener('pointerdown', (event) => {
+    const cell = cellOf(event.target);
+    if (!cell) return;
+    dragFrom = cell;
+    event.preventDefault();
+  });
+
+  boardEl.addEventListener('pointerup', (event) => {
+    const cell = cellOf(event.target);
+    if (!cell) {
+      dragFrom = null;
+      return;
+    }
+    if (dragFrom && (dragFrom.r !== cell.r || dragFrom.c !== cell.c)) {
+      const from = dragFrom;
+      dragFrom = null;
+      if (adjacent(from, cell)) {
+        game.input.selected = null;
+        repaint();
+        game.trySwap(from.r, from.c, cell.r, cell.c).then(() => repaint());
+        return;
+      }
+    }
+    dragFrom = null;
+    actOn(cell);
+  });
+
+  boardEl.addEventListener('pointerleave', () => {
+    dragFrom = null;
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (game.state !== 'playing') return;
+    const cursor = game.input.cursor;
+    const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (event.key === ' ') {
+      event.preventDefault();
+      const selected = game.input.selected;
+      if (selected && selected.r === cursor.r && selected.c === cursor.c) {
+        game.input.selected = null;
+      } else {
+        game.input.selected = { r: cursor.r, c: cursor.c };
+        sound.select();
+      }
+      repaint();
+      return;
+    }
+    if (event.key === 'Escape') {
+      game.input.selected = null;
+      repaint();
+      return;
+    }
+    const dir = arrows[event.key];
+    if (!dir) return;
+    event.preventDefault();
+    const selected = game.input.selected;
+    if (selected) {
+      const r2 = selected.r + dir[0];
+      const c2 = selected.c + dir[1];
+      if (r2 < 0 || r2 >= ROWS || c2 < 0 || c2 >= COLS) return;
+      game.input.selected = null;
+      game.input.cursor = { r: r2, c: c2 };
+      repaint();
+      game.trySwap(selected.r, selected.c, r2, c2).then(() => repaint());
+      return;
+    }
+    cursor.r = Math.max(0, Math.min(ROWS - 1, cursor.r + dir[0]));
+    cursor.c = Math.max(0, Math.min(COLS - 1, cursor.c + dir[1]));
+    repaint();
+  });
 }

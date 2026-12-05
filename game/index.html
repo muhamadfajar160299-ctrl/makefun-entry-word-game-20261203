@@ -3,160 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WORDLOOM — Swap. Spell. Clear.</title>
+<title>LEXOMANCY — Swap. Spell. Cast.</title>
 <style>
-  :root {
-    --bg: #fdf6e3; --ink: #2b2b2b; --muted: #6b6257;
-    --vowel: #f59e0b; --vowel-ink: #fff7e0;
-    --cons: #0f766e; --cons-ink: #e0f2f1;
-    --accent: #dc2626; --gold: #b45309;
-    --panel: #fffdf6; --line: #e7dcc3;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
-    background: var(--bg); color: var(--ink);
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 18px 14px 28px;
+    background: radial-gradient(1100px 700px at 50% -10%, #2b2560 0%, #171431 55%, #100d24 100%);
+    color: #f2eefc;
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
   }
-  header { text-align: center; margin-bottom: 10px; }
-  header h1 { font-size: 44px; letter-spacing: 4px; color: #92400e; }
-  header h1 span { color: var(--accent); }
-  header p { color: var(--muted); font-size: 15px; letter-spacing: 1px; }
-  .wrap { display: flex; gap: 18px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
-  /* ---------- board ---------- */
-  #grid {
-    display: grid; grid-template-columns: repeat(6, 62px); grid-auto-rows: 62px;
-    gap: 7px; padding: 12px; background: #f3e7c8; border: 3px solid #d9c48f;
-    border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.12);
-  }
-  #grid.shake { animation: shake .28s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
-  .tile {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    font-size: 30px; font-weight: 800; border-radius: 10px; cursor: pointer;
-    background: var(--cons); color: var(--cons-ink);
-    box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); user-select: none;
-    transition: transform .12s, background .15s;
-  }
-  .tile.vowel { background: var(--vowel); color: var(--vowel-ink); }
-  .tile:hover { transform: scale(1.06); }
-  .tile.selected { outline: 4px solid var(--accent); outline-offset: 1px; transform: scale(1.1); z-index: 2; }
-  .tile.cursor { box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 0 3px #fbbf24; }
-  .tile.clearing { background: #fde68a; color: #92400e; transform: scale(1.14) rotate(-4deg); }
-  .pop {
-    position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
-    font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap;
-    animation: rise .9s forwards; pointer-events: none; text-shadow: 0 1px 0 #fff;
-  }
-  @keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -26px; } }
-  /* ---------- side panel ---------- */
-  .side { width: 250px; display: flex; flex-direction: column; gap: 12px; }
-  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .card h2 { font-size: 13px; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
-  .big { font-size: 34px; font-weight: 800; color: #92400e; }
-  #time { font-size: 34px; font-weight: 800; }
-  #time.low { color: var(--accent); animation: blink 1s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: .35; } }
-  #combo { font-size: 20px; font-weight: 800; color: var(--gold); min-height: 24px; }
-  #combo.hot { color: var(--accent); }
-  #rush { display: none; font-weight: 800; color: var(--accent); font-size: 15px; letter-spacing: 1px; }
-  #rush.on { display: block; animation: blink 1s steps(2) infinite; }
-  #words { list-style: none; font-size: 15px; line-height: 1.5; max-height: 150px; overflow: hidden; }
-  #words b { color: #0f766e; letter-spacing: 1px; }
-  .hint { font-size: 13px; color: var(--muted); line-height: 1.45; }
-  .btn {
-    display: inline-block; border: 0; border-radius: 10px; cursor: pointer;
-    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
-    padding: 12px 22px; letter-spacing: 1px; box-shadow: 0 4px 0 #991b1b;
-  }
-  .btn:active { transform: translateY(3px); box-shadow: none; }
-  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; font-size: 14px; padding: 8px 14px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  /* ---------- screens ---------- */
-  .screen { width: min(680px, 96vw); }
-  #play { width: min(760px, 96vw); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 22px 10px; }
   .hidden { display: none !important; }
-  #menu .card, #results .card { padding: 22px 26px; }
-  #menu h2, #results h2 { font-size: 30px; color: #92400e; letter-spacing: 2px; margin-bottom: 8px; }
-  #menu ol { margin: 10px 0 10px 22px; line-height: 1.65; font-size: 16px; }
-  #menu ol b { color: #0f766e; }
-  .twist {
-    background: #fef3c7; border: 2px dashed #f59e0b; border-radius: 10px;
-    padding: 10px 14px; margin: 12px 0; font-size: 15px; line-height: 1.5;
+
+  header { text-align: center; margin-bottom: 10px; }
+  header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 52px; letter-spacing: 10px; margin: 0;
+    color: #ffd166; text-shadow: 0 0 26px rgba(255, 209, 102, .45);
   }
-  .twist b { color: #92400e; }
-  .keys { font-size: 14px; color: var(--muted); line-height: 1.6; }
-  kbd { background: #fff; border: 1px solid #c9b98a; border-bottom-width: 3px; border-radius: 5px; padding: 1px 6px; font-family: inherit; font-weight: 700; }
-  #results .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-  #results .stat { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
-  #results .stat .v { font-size: 26px; font-weight: 800; color: #92400e; }
-  #results .stat .k { font-size: 12px; letter-spacing: 2px; color: var(--muted); }
-  #final-list { list-style: none; columns: 2; font-size: 15px; line-height: 1.6; }
-  #final-list li b { color: #0f766e; }
-  footer { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+  header .tag { font-size: 19px; letter-spacing: 4px; color: #b9aef2; margin-top: 2px; }
+  header .tag b { color: #ffd166; }
+
+  .layout { display: flex; gap: 22px; align-items: flex-start; justify-content: center; }
+  .board-wrap { position: relative; width: 462px; flex: none; }
+  #board {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    background: #221e4d; border: 2px solid #3a3470; border-radius: 18px; padding: 12px;
+  }
+  .tile {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    background: #322b6e; border-radius: 12px; border: 2px solid transparent;
+    cursor: pointer; user-select: none; transition: transform .12s, background .12s, box-shadow .12s;
+  }
+  .tile .letter { font-size: 30px; font-weight: 800; color: #e9e4ff; line-height: 1; }
+  .tile.vowel .letter { color: #ffd166; }
+  .tile.selected { border-color: #ffd166; background: #4a3f8f; transform: scale(1.05); }
+  .tile.cursor { outline: 2px dashed #8f86d8; outline-offset: 2px; }
+  .tile.clearing {
+    background: #ffd166; transform: scale(1.1);
+    box-shadow: 0 0 22px rgba(255, 209, 102, .9);
+  }
+  .tile.clearing .letter { color: #1b1840; }
+  #thread-svg { position: absolute; inset: 12px; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 3; }
+  #thread-svg.show { opacity: .95; }
+  #thread-svg line { stroke: #ffd166; stroke-width: 5; stroke-linecap: round; }
+  #popups { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .pop {
+    position: absolute; transform: translate(-50%, -50%);
+    font-size: 28px; font-weight: 900; color: #ffd166;
+    text-shadow: 0 2px 0 #1b1840, 0 0 18px rgba(255, 209, 102, .8);
+    animation: floatUp 1.2s ease-out forwards; white-space: nowrap;
+  }
+  @keyframes floatUp { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: -46px; } }
+  .banner {
+    position: absolute; left: 0; right: 0; top: 38%; text-align: center;
+    pointer-events: none; opacity: 0; transform: scale(.85); transition: opacity .18s, transform .18s; z-index: 5;
+  }
+  .banner.show { opacity: 1; transform: scale(1); }
+  .banner-title {
+    font-family: Georgia, serif; font-size: 46px; font-weight: 900; letter-spacing: 3px;
+    color: #ffd166; text-shadow: 0 3px 0 #1b1840, 0 0 30px rgba(255, 209, 102, .9);
+  }
+  .banner-sub { font-size: 18px; font-weight: 700; color: #fff; text-shadow: 0 2px 6px #000; margin-top: 4px; }
+  .banner.spell .banner-title { color: #ff9d5c; }
+  .banner.rush .banner-title { color: #ff5c7a; }
+  .banner.level .banner-title { color: #8fd0ff; }
+  .under-board { display: flex; gap: 10px; margin-top: 12px; }
+  .help-line { text-align: center; color: #9a8fd0; font-size: 14px; margin-top: 12px; }
+
+  aside { width: 372px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #221e4d; border: 1px solid #3a3470; border-radius: 14px; padding: 12px 16px; }
+  .card h2 { font-size: 13px; letter-spacing: 3px; color: #9a8fd0; margin: 0 0 4px; }
+  .big { font-size: 44px; font-weight: 900; color: #ffd166; line-height: 1; }
+  .big-time { font-size: 34px; font-weight: 900; line-height: 1; }
+  .big-time.rush { color: #ff5c7a; }
+  .row { display: flex; gap: 12px; }
+  .row .card { flex: 1; }
+  .badge {
+    display: none; font-size: 15px; font-weight: 900; letter-spacing: 1px;
+    padding: 6px 10px; border-radius: 999px; margin-top: 6px; text-align: center;
+  }
+  .badge.show { display: block; }
+  #rush-badge { background: #ff5c7a; color: #fff; }
+  #gold-badge { background: #ffd166; color: #1b1840; }
+  .level-bar-outer { height: 10px; background: #14122b; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  #level-bar { height: 100%; width: 0%; background: #ffd166; border-radius: 999px; transition: width .3s; }
+  #level-label { font-size: 13px; color: #b9aef2; margin-top: 5px; }
+  #words-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: 16px; font-weight: 700; }
+  #words-list li { padding: 3px 0; border-bottom: 1px solid #322b6e; }
+  #words-list li.spell-word { color: #ff9d5c; }
+  #words-list li.empty, #finish-top li.empty { color: #9a8fd0; font-weight: 400; font-size: 14px; border-bottom: none; }
+  .spellbook { font-size: 14px; line-height: 1.55; }
+  .spellbook b { color: #ff9d5c; letter-spacing: 1px; }
+
+  .btn {
+    font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: 1px;
+    padding: 12px 18px; border-radius: 12px; border: 2px solid #3a3470;
+    background: #2e2a63; color: #f2eefc; cursor: pointer; flex: 1;
+  }
+  .btn:hover { border-color: #ffd166; }
+  .btn-gold { background: #f5b942; border-color: #f5b942; color: #1b1840; font-size: 21px; padding: 15px 30px; }
+  .btn-gold:hover { background: #ffd166; }
+
+  /* ---- menu + finish screens ---- */
+  .screen-center { max-width: 780px; margin: 6px auto 0; text-align: center; }
+  .screen-center h1 {
+    font-family: Georgia, serif; font-size: 64px; letter-spacing: 12px; margin: 6px 0 0;
+    color: #ffd166; text-shadow: 0 0 30px rgba(255, 209, 102, .45);
+  }
+  .screen-center .tag { font-size: 21px; letter-spacing: 5px; color: #b9aef2; }
+  .twist {
+    margin: 16px auto 0; padding: 14px 20px; border: 2px dashed #ffd166; border-radius: 14px;
+    font-size: 20px; line-height: 1.45; background: rgba(255, 209, 102, .07);
+  }
+  .twist b { color: #ffd166; }
+  .rules { text-align: left; margin: 16px auto 0; font-size: 18px; line-height: 1.5; }
+  .rules li { margin-bottom: 7px; }
+  .rules b { color: #ffd166; }
+  .menu-spells {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; text-align: left;
+    margin: 14px auto 0; font-size: 16px;
+  }
+  .menu-spells b { color: #ff9d5c; letter-spacing: 1px; }
+  .menu-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+  .menu-actions .btn-gold { flex: none; }
+  .controls-line { color: #9a8fd0; font-size: 15px; margin-top: 14px; }
+
+  .finish-score { font-size: 72px; font-weight: 900; color: #ffd166; line-height: 1; margin-top: 6px; }
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  .stat { background: #221e4d; border: 1px solid #3a3470; border-radius: 12px; padding: 10px; }
+  .stat .v { font-size: 26px; font-weight: 900; color: #ffd166; }
+  .stat .k { font-size: 12px; letter-spacing: 2px; color: #9a8fd0; margin-top: 2px; }
+  #finish-top { list-style: none; margin: 8px 0 0; padding: 0; font-size: 17px; font-weight: 700; text-align: left; }
+  #finish-top li { padding: 4px 0; border-bottom: 1px solid #322b6e; }
+  #finish-top li.spell-word { color: #ff9d5c; }
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: #221e4d; border: 1px solid #ffd166; color: #ffd166;
+    font-size: 15px; font-weight: 700; padding: 9px 18px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9;
+  }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<header>
-  <h1>WORD<span>LOOM</span></h1>
-  <p>Swap. Spell. Clear. — a word game you play by rearranging the board</p>
-</header>
+<div class="wrap">
 
-<!-- ============ MENU / HOW TO PLAY ============ -->
-<div id="menu" class="screen">
-  <div class="card">
-    <h2>HOW TO PLAY</h2>
-    <ol>
-      <li><b>Swap</b> two touching tiles — click one, then its neighbour (or drag). Keyboard: arrows move, <kbd>Space</kbd> picks a tile, arrow swaps it.</li>
-      <li><b>Spell</b> a real English word, 3–6 letters, in a row or a column. The word clears and fresh letters drop in.</li>
-      <li><b>Chain</b> clears quickly to weave a <b>combo thread</b> — each fast clear multiplies your points. A 6-letter word is a <b>MEGA WORD +50</b>.</li>
-      <li>You have <b>120 seconds</b>. The last 20 seconds are <b>RUSH — double points</b>. Stuck? Hit <b>Shuffle</b>.</li>
+  <!-- ============ MENU / HOW TO PLAY ============ -->
+  <section id="screen-menu" class="screen-center">
+    <h1>LEXOMANCY</h1>
+    <div class="tag">SWAP &middot; SPELL &middot; CAST</div>
+    <div class="twist">
+      Every word you spell is a <b>spell</b>. Spell <b>FIRE</b> and the row burns.
+      Spell <b>FROST</b> and the clock freezes. The board obeys your vocabulary.
+    </div>
+    <ol class="rules">
+      <li><b>Swap</b> two touching tiles to spell a real English word, 3&ndash;6 letters, in a row or a column.</li>
+      <li><b>Spell</b> it and it clears for <b>10 points a letter</b>. Fast clears in a row build a <b>combo thread</b> that multiplies your points. A 6-letter word is a <b>MEGA WORD (+50)</b>.</li>
+      <li><b>Cast</b> the six spell words &mdash; each one changes the board the moment you spell it:</li>
     </ol>
-    <div class="twist"><b>The twist:</b> you never type a word. The board IS the word — you swap the letters themselves into place. Every word you weave pulls new letters down, so the board is always a fresh puzzle.</div>
-    <p class="keys">Mouse: click / drag &nbsp;·&nbsp; Keyboard: <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move, <kbd>Space</kbd> select, arrow to swap &nbsp;·&nbsp; Sound: the SOUND button below.</p>
-    <div class="row" style="margin-top:14px">
-      <button id="start-btn" class="btn">▶ START WEAVING</button>
-      <button id="mute-btn" class="btn ghost">SOUND: ON</button>
+    <div class="menu-spells">
+      <div><b>FIRE</b> &mdash; burns the whole row (+50)</div>
+      <div><b>RAIN</b> &mdash; next refill is all vowels (+30)</div>
+      <div><b>FROST</b> &mdash; +15 seconds on the clock (+30)</div>
+      <div><b>WIND</b> &mdash; shuffles the board, free (+30)</div>
+      <div><b>GOLD</b> &mdash; your next word scores triple (+30)</div>
+      <div><b>BOMB</b> &mdash; blasts a 3&times;3 block (+30)</div>
     </div>
-  </div>
-</div>
+    <ol class="rules" start="4">
+      <li><b>120 seconds</b> on the clock. The last 20 are <b>RUSH &mdash; double points</b>. Reach the level targets to unlock rare letters (Q, Z, J, X).</li>
+    </ol>
+    <div class="menu-actions">
+      <button id="start-btn" class="btn btn-gold">BEGIN THE INCANTATION</button>
+      <button id="sound-btn" class="btn">SOUND: ON</button>
+    </div>
+    <div class="controls-line">Mouse: click a tile, then its neighbour &mdash; or drag. Keyboard: arrows move, Space picks a tile, arrow swaps it.</div>
+  </section>
 
-<!-- ============ PLAY ============ -->
-<div id="play" class="screen hidden">
-  <div class="wrap">
-    <div id="grid" role="grid" aria-label="Letter board"></div>
-    <div class="side">
-      <div class="card"><h2>SCORE</h2><div class="big" id="score">0</div><div id="combo"></div><div id="rush">⚡ RUSH — DOUBLE POINTS ⚡</div></div>
-      <div class="card"><h2>TIME LEFT</h2><div id="time">2:00</div></div>
-      <div class="card"><h2>WORDS FOUND (<span id="found">0</span>)</h2><ul id="words"></ul></div>
-      <div class="card"><h2>STUCK?</h2><div class="row"><button id="shuffle-btn" class="btn ghost">⟳ SHUFFLE BOARD</button><button id="menu-btn" class="btn ghost">MENU</button></div>
-      <p class="hint" style="margin-top:8px">Amber tiles are vowels, teal tiles are consonants. Swap neighbours to spell a word — it clears, letters drop, combos build.</p></div>
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="hidden">
+    <header>
+      <h1>LEXOMANCY</h1>
+      <div class="tag">SWAP &middot; SPELL &middot; <b>CAST</b></div>
+    </header>
+    <div class="layout">
+      <div class="board-wrap">
+        <div id="board"></div>
+        <svg id="thread-svg" width="100%" height="100%"></svg>
+        <div id="popups"></div>
+        <div id="banner" class="banner"></div>
+        <div class="under-board">
+          <button id="shuffle-btn" class="btn">SHUFFLE BOARD</button>
+          <button id="menu-btn" class="btn">MENU</button>
+        </div>
+        <div class="help-line">Click a tile, then its neighbour &mdash; or drag. Arrows + Space work too. Gold letters are vowels.</div>
+      </div>
+      <aside>
+        <div class="row">
+          <div class="card"><h2>SCORE</h2><div id="hud-score" class="big">0</div></div>
+          <div class="card"><h2>TIME LEFT</h2><div id="hud-time" class="big-time">2:00</div><div id="rush-badge" class="badge">RUSH &mdash; DOUBLE POINTS</div><div id="gold-badge" class="badge">GOLDEN &mdash; NEXT WORD &times;3</div></div>
+        </div>
+        <div class="row">
+          <div class="card"><h2>COMBO</h2><div id="hud-combo" class="big-time">x1</div></div>
+          <div class="card"><h2 id="hud-level">LEVEL 1</h2><div class="level-bar-outer"><div id="level-bar"></div></div><div id="level-label">0 / 1,000 to level 2</div></div>
+        </div>
+        <div class="card"><h2>WORDS FOUND</h2><ul id="words-list"></ul></div>
+        <div class="card"><h2>SPELLBOOK &mdash; SPELL IT, CAST IT</h2>
+          <div class="spellbook">
+            <b>FIRE</b> burns the row &middot; <b>RAIN</b> vowels rain in &middot; <b>FROST</b> +15s<br>
+            <b>WIND</b> shuffles free &middot; <b>GOLD</b> next word &times;3 &middot; <b>BOMB</b> blasts 3&times;3
+          </div>
+        </div>
+      </aside>
     </div>
-  </div>
-</div>
+  </section>
 
-<!-- ============ RESULTS ============ -->
-<div id="results" class="screen hidden">
-  <div class="card">
-    <h2 id="final-title">GOOD LOOMING!</h2>
-    <p style="font-size:15px;color:var(--muted)">Time's up — here's how your loom held up.</p>
-    <div class="stats">
-      <div class="stat"><div class="v" id="final-score">0</div><div class="k">SCORE</div></div>
-      <div class="stat"><div class="v" id="final-words">0</div><div class="k">WORDS FOUND</div></div>
-      <div class="stat"><div class="v" id="final-longest">—</div><div class="k">LONGEST WORD</div></div>
-      <div class="stat"><div class="v" id="final-combo">x1</div><div class="k">BEST COMBO</div></div>
+  <!-- ============ FINISH ============ -->
+  <section id="screen-finish" class="screen-center hidden">
+    <h1>SPELLBOUND!</h1>
+    <div class="tag">THE GRIMOIRE CLOSES</div>
+    <div class="finish-score" id="finish-score">0</div>
+    <div class="stats-grid">
+      <div class="stat"><div class="v" id="finish-count">0</div><div class="k">WORDS FOUND</div></div>
+      <div class="stat"><div class="v" id="finish-longest">&mdash;</div><div class="k">LONGEST WORD</div></div>
+      <div class="stat"><div class="v" id="finish-combo">x1</div><div class="k">BEST COMBO</div></div>
+      <div class="stat"><div class="v" id="finish-best">&mdash;</div><div class="k">BEST WORD</div></div>
+      <div class="stat"><div class="v" id="finish-level">1</div><div class="k">LEVEL REACHED</div></div>
+      <div class="stat"><div class="v">120s</div><div class="k">ON THE CLOCK</div></div>
     </div>
-    <p style="font-size:15px"><b>Best word:</b> <span id="final-best">—</span></p>
-    <h2 style="font-size:18px;margin-top:14px">TOP WORDS</h2>
-    <ul id="final-list"></ul>
-    <div class="row" style="margin-top:16px">
-      <button id="again-btn" class="btn">↻ PLAY AGAIN</button>
-    </div>
-  </div>
-</div>
+    <div class="card" style="margin-top: 14px; text-align: left;"><h2>TOP WORDS</h2><ul id="finish-top"></ul></div>
+    <div class="menu-actions"><button id="again-btn" class="btn btn-gold">CAST AGAIN</button></div>
+  </section>
 
-<footer>WORDLOOM — swap the board, spell the word, clear the loom. 120 seconds, no network, no install.</footer>
+</div>
+<div id="toast"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
