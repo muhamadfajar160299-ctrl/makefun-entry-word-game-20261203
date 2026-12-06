@@ -1,0 +1,302 @@
+/* LEXOMANCY v3 — midnight indigo + gold. Every letter stays readable:
+   spell glow is a gold border and a soft outer shadow, never a wash of
+   light over the tile face. */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: #0d0b26;
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, #1c1850 0%, #0d0b26 70%);
+  color: #f2ead8;
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+}
+
+#app { max-width: 1120px; margin: 0 auto; padding: 18px 20px 28px; }
+
+.screen[hidden] { display: none; }
+
+/* ---------- shared ---------- */
+
+.title {
+  font-size: 58px;
+  letter-spacing: 0.22em;
+  margin: 6px 0 2px;
+  text-align: center;
+  color: #ffd76a;
+  text-shadow: 0 0 26px rgba(255, 200, 80, 0.45), 0 2px 0 #6b4d00;
+}
+
+.tagline {
+  text-align: center;
+  font-style: italic;
+  color: #c9bdf5;
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.big-btn {
+  display: block;
+  margin: 22px auto 6px;
+  padding: 15px 34px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  color: #241a00;
+  background: linear-gradient(180deg, #ffe08a, #f0b93c);
+  border: 2px solid #ffe9ad;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 200, 80, 0.4), 0 4px 0 #8a6400;
+}
+
+.big-btn:hover { filter: brightness(1.08); }
+.big-btn:active { transform: translateY(2px); box-shadow: 0 0 14px rgba(255, 200, 80, 0.4), 0 2px 0 #8a6400; }
+
+.fine { text-align: center; color: #8f86c2; font-size: 13px; margin: 8px 0 0; }
+
+/* ---------- how-to ---------- */
+
+.howto-card {
+  background: rgba(24, 20, 66, 0.88);
+  border: 1px solid #4a3f8f;
+  border-radius: 16px;
+  padding: 22px 30px 26px;
+  box-shadow: 0 0 40px rgba(90, 70, 200, 0.25);
+}
+
+.rules { font-size: 17px; line-height: 1.5; margin: 10px 0 18px; padding-left: 26px; }
+.rules li { margin-bottom: 8px; }
+.rules b { color: #ffd76a; }
+
+.howto-cols { display: flex; gap: 22px; }
+.howto-cols > div {
+  flex: 1;
+  background: rgba(13, 11, 38, 0.7);
+  border: 1px solid #3d3480;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.howto-cols h2, .panel h2 {
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  color: #ffd76a;
+  margin: 0 0 8px;
+}
+
+.howto-spells ul { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.65; }
+.howto-spells li b { color: #ffe08a; display: inline-block; min-width: 58px; }
+.howto-controls p { font-size: 15px; line-height: 1.5; margin: 0 0 10px; }
+.howto-controls b { color: #ffe08a; }
+
+/* ---------- HUD ---------- */
+
+.hud {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  background: rgba(24, 20, 66, 0.9);
+  border: 1px solid #4a3f8f;
+  border-radius: 12px;
+  padding: 10px 18px;
+  margin-bottom: 12px;
+}
+
+.hud-block { display: flex; flex-direction: column; min-width: 110px; }
+.hud-label { font-size: 12px; letter-spacing: 0.24em; color: #9d92d8; }
+.hud-value { font-size: 32px; font-weight: bold; color: #ffe08a; line-height: 1.1; }
+#hud-time.rush { color: #ff5d5d; animation: pulse 0.8s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.rush-badge {
+  margin-left: auto;
+  align-self: center;
+  background: #ff5d5d;
+  color: #fff;
+  font-weight: bold;
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  padding: 8px 16px;
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(255, 60, 60, 0.7);
+  animation: pulse 0.8s infinite;
+}
+
+/* ---------- banner ---------- */
+
+.banner {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+  color: #ffe08a;
+  background: rgba(24, 20, 66, 0.9);
+  border: 1px solid #4a3f8f;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+}
+.banner:empty { visibility: hidden; }
+.banner.spell { color: #fff; background: linear-gradient(90deg, #5b3a00, #8a6400, #5b3a00); border-color: #ffd76a; box-shadow: 0 0 24px rgba(255, 200, 80, 0.55); }
+.banner.mega { color: #ffe08a; border-color: #ffd76a; box-shadow: 0 0 18px rgba(255, 200, 80, 0.4); }
+.banner.arcane { color: #fff; background: linear-gradient(90deg, #3b0a6e, #7a1fa2, #3b0a6e); border-color: #e0aaff; box-shadow: 0 0 26px rgba(180, 100, 255, 0.7); }
+
+/* ---------- board + side ---------- */
+
+.game-cols { display: flex; gap: 18px; align-items: flex-start; }
+.board-wrap { flex: 0 0 auto; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 66px);
+  grid-template-rows: repeat(6, 66px);
+  gap: 7px;
+  background: rgba(24, 20, 66, 0.9);
+  border: 1px solid #4a3f8f;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 0 34px rgba(90, 70, 200, 0.3);
+}
+
+.tile {
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  font-weight: bold;
+  color: #f6efdd;
+  background: linear-gradient(180deg, #2c2670, #1a1548);
+  border: 2px solid #5748b0;
+  border-radius: 9px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s, background 0.12s, border-color 0.12s;
+}
+.tile:hover { border-color: #ffd76a; }
+.tile.cursor { outline: 3px dashed #c9bdf5; outline-offset: 2px; }
+.tile.selected {
+  border-color: #ffd76a;
+  background: linear-gradient(180deg, #6b5510, #3d2f00);
+  transform: scale(1.06);
+  box-shadow: 0 0 16px rgba(255, 200, 80, 0.55);
+}
+/* A word clearing: letters stay legible while the tile lifts away. */
+.tile.clearing {
+  border-color: #ffe9ad;
+  background: linear-gradient(180deg, #8a6400, #5b3a00);
+  color: #fff3c4;
+  transform: scale(1.12);
+  box-shadow: 0 0 22px rgba(255, 215, 106, 0.8);
+}
+/* A spell word mid-cast: gold frame + glow, letter still bright on dark gold. */
+.tile.spellcast {
+  border-color: #fff0b0;
+  background: linear-gradient(180deg, #7a5c00, #4a3600);
+  color: #fffbe8;
+  box-shadow: 0 0 26px rgba(255, 210, 90, 0.95), inset 0 0 0 2px #ffd76a;
+}
+.tile.invalid { animation: shake 0.3s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.board-hint { text-align: center; color: #8f86c2; font-size: 13px; margin: 10px 0 0; }
+
+.side { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 300px; }
+.panel {
+  background: rgba(24, 20, 66, 0.9);
+  border: 1px solid #4a3f8f;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.spellbook ul { list-style: none; margin: 0; padding: 0; }
+.spellbook li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.spellbook li b { color: #ffe08a; min-width: 56px; }
+.spellbook li span { color: #c9bdf5; }
+/* A spell already cast this round: its book row glows gold. */
+.spellbook li.cast { background: rgba(255, 200, 80, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 215, 106, 0.5); }
+.spellbook li.cast b { color: #fff3c4; }
+
+.grimoire-slots { display: flex; gap: 8px; }
+.grimoire-slot {
+  flex: 1;
+  text-align: center;
+  padding: 8px 2px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #6f66a8;
+  background: rgba(13, 11, 38, 0.8);
+  border: 1px dashed #4a3f8f;
+  border-radius: 8px;
+}
+.grimoire-slot.lit {
+  color: #241a00;
+  background: linear-gradient(180deg, #ffe08a, #f0b93c);
+  border: 1px solid #fff0b0;
+  box-shadow: 0 0 14px rgba(255, 200, 80, 0.65);
+}
+.arcane-line { margin: 10px 0 0; font-size: 14px; color: #c9bdf5; font-style: italic; }
+.arcane-line.ready { color: #e0aaff; font-weight: bold; font-style: normal; text-shadow: 0 0 12px rgba(180, 100, 255, 0.8); }
+
+.topwords-list { margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.6; }
+.topwords-list li b { color: #ffe08a; }
+.topwords-list li span { color: #c9bdf5; }
+.topwords-list li.empty { list-style: none; color: #8f86c2; font-style: italic; }
+
+/* ---------- finish ---------- */
+
+.finish-card {
+  background: rgba(24, 20, 66, 0.92);
+  border: 1px solid #4a3f8f;
+  border-radius: 16px;
+  padding: 24px 34px 28px;
+  box-shadow: 0 0 44px rgba(90, 70, 200, 0.35);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.final-score { text-align: center; margin: 6px 0 18px; }
+.final-score-value {
+  display: block;
+  font-size: 64px;
+  font-weight: bold;
+  color: #ffd76a;
+  text-shadow: 0 0 30px rgba(255, 200, 80, 0.5);
+  line-height: 1.1;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat {
+  background: rgba(13, 11, 38, 0.75);
+  border: 1px solid #3d3480;
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-value { display: block; font-size: 26px; font-weight: bold; color: #ffe08a; }
+.stat-label { display: block; font-size: 11px; letter-spacing: 0.18em; color: #9d92d8; margin-top: 4px; }
+
+.finish-topwords h2 { font-size: 15px; letter-spacing: 0.2em; color: #ffd76a; margin: 0 0 6px; text-align: center; }
+.finish-topwords .topwords-list { max-width: 420px; margin: 0 auto; }
